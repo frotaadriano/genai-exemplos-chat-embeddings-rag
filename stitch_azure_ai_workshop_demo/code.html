@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-br"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Architect Workshop - Azure OpenAI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-variant": "#e1e3e4",
+                    "inverse-surface": "#2e3132",
+                    "on-surface-variant": "#404752",
+                    "tertiary": "#a93600",
+                    "surface-container": "#edeeef",
+                    "on-tertiary-container": "#ffffff",
+                    "background": "#f8f9fa",
+                    "outline": "#717783",
+                    "on-background": "#191c1d",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-fixed": "#390c00",
+                    "tertiary-fixed": "#ffdbcf",
+                    "on-tertiary": "#ffffff",
+                    "on-surface": "#191c1d",
+                    "tertiary-fixed-dim": "#ffb59c",
+                    "surface-dim": "#d9dadb",
+                    "on-secondary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#822800",
+                    "surface-tint": "#0060ab",
+                    "on-secondary-container": "#532688",
+                    "primary": "#005faa",
+                    "on-primary-fixed": "#001c39",
+                    "error-container": "#ffdad6",
+                    "inverse-on-surface": "#f0f1f2",
+                    "on-secondary-fixed": "#2a0053",
+                    "secondary-fixed": "#eedbff",
+                    "secondary-container": "#c596fe",
+                    "surface-container-low": "#f3f4f5",
+                    "surface-bright": "#f8f9fa",
+                    "tertiary-container": "#d34600",
+                    "surface": "#f8f9fa",
+                    "on-error": "#ffffff",
+                    "on-primary-fixed-variant": "#004883",
+                    "secondary-fixed-dim": "#dab9ff",
+                    "surface-container-highest": "#e1e3e4",
+                    "on-primary-container": "#ffffff",
+                    "primary-fixed": "#d3e3ff",
+                    "on-secondary-fixed-variant": "#5b2f90",
+                    "secondary": "#7448a9",
+                    "surface-container-high": "#e7e8e9",
+                    "primary-fixed-dim": "#a3c9ff",
+                    "primary-container": "#0078d4",
+                    "outline-variant": "#c0c7d4",
+                    "on-error-container": "#93000a",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#a3c9ff",
+                    "error": "#ba1a1a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Space Grotesk"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .terminal-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background-color: #c0c7d4;
+            border-radius: 4px;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen flex flex-col">
+
+    <!-- TopAppBar from JSON -->
+    <header class="w-full sticky top-0 z-50 bg-slate-50/80 backdrop-blur-xl flex justify-between items-center px-6 py-4 max-w-[1440px] mx-auto">
+        <div class="flex items-center gap-4">
+            <div class="flex flex-col">
+                <span class="text-xl font-bold tracking-tighter text-slate-900">AI Architect Workshop</span>
+                <span class="text-[10px] font-mono uppercase tracking-widest text-primary">Ambiente de Testes Didático para Azure OpenAI</span>
+            </div>
+        </div>
+        <nav class="hidden md:flex items-center gap-8 font-sans tracking-tight">
+            <a href="#" class="text-blue-600 border-b-2 border-blue-600 pb-1">Models</a>
+            <a href="#" class="text-slate-500 hover:text-blue-500 transition-colors">Workflows</a>
+            <a href="#" class="text-slate-500 hover:text-blue-500 transition-colors">Logs</a>
+        </nav>
+        <div class="flex items-center gap-4">
+            <span class="material-symbols-outlined text-slate-500 cursor-pointer hover:text-blue-500 transition-colors">settings</span>
+            <span class="material-symbols-outlined text-slate-500 cursor-pointer hover:text-blue-500 transition-colors">help</span>
+            <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=80" data-alt="Close-up professional portrait of a software architect with a clean minimalist background" alt="User profile" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 p-6">
+        
+        <!-- SideNavBar as Content Sidebar -->
+        <aside class="hidden md:flex md:col-span-3 flex-col h-full bg-slate-100 p-4 gap-2 border-r border-slate-200">
+            <div class="mb-6 px-2">
+                <h2 class="text-lg font-black text-slate-900">Technical Curator</h2>
+                <p class="text-[10px] font-mono uppercase tracking-widest text-slate-500">v2.4.0-stable</p>
+            </div>
+            
+            <div class="space-y-1">
+                <p class="px-2 py-2 text-[10px] font-mono uppercase tracking-widest text-on-surface-variant opacity-60">Demonstrações Rápidas</p>
+                <button class="w-full flex items-center gap-3 px-3 py-2 text-xs font-mono uppercase tracking-widest bg-white text-blue-600 shadow-sm rounded-lg transform active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-sm">dashboard</span> Dashboard
+                </button>
+                <button class="w-full flex items-center gap-3 px-3 py-2 text-xs font-mono uppercase tracking-widest text-slate-500 hover:bg-slate-200 hover:pl-4 transition-all">
+                    <span class="material-symbols-outlined text-sm">terminal</span> Prompt Lab
+                </button>
+                <button class="w-full flex items-center gap-3 px-3 py-2 text-xs font-mono uppercase tracking-widest text-slate-500 hover:bg-slate-200 hover:pl-4 transition-all">
+                    <span class="material-symbols-outlined text-sm">database</span> Vector Store
+                </button>
+            </div>
+
+            <div class="mt-8 space-y-3">
+                <p class="px-2 text-[10px] font-mono uppercase tracking-widest text-on-surface-variant opacity-60">Exemplos Prontos</p>
+                <div class="flex flex-wrap gap-2 px-2">
+                    <span class="px-3 py-1 bg-secondary-fixed text-on-secondary-fixed rounded-full text-[10px] font-label cursor-pointer hover:bg-secondary-container transition-colors">Explicar Código</span>
+                    <span class="px-3 py-1 bg-secondary-fixed text-on-secondary-fixed rounded-full text-[10px] font-label cursor-pointer hover:bg-secondary-container transition-colors">Gerar Resumo</span>
+                    <span class="px-3 py-1 bg-secondary-fixed text-on-secondary-fixed rounded-full text-[10px] font-label cursor-pointer hover:bg-secondary-container transition-colors">Busca Semântica</span>
+                </div>
+            </div>
+
+            <div class="mt-auto pt-4 border-t border-slate-200">
+                <button class="w-full py-3 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-md text-xs font-mono uppercase tracking-widest shadow-sm hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-sm">add</span> New Experiment
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <section class="md:col-span-9 space-y-6">
+            
+            <!-- Scenario & Model Selection -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-surface-container-low p-4 rounded-xl space-y-3">
+                    <label class="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant">Scenario Selector</label>
+                    <div class="flex gap-2">
+                        <button class="px-4 py-2 bg-surface-container-lowest text-primary text-xs font-label font-bold rounded-md shadow-sm ring-1 ring-primary/10">Chat</button>
+                        <button class="px-4 py-2 bg-transparent text-on-surface-variant text-xs font-label rounded-md hover:bg-surface-container transition-colors">Embeddings</button>
+                        <button class="px-4 py-2 bg-transparent text-on-surface-variant text-xs font-label rounded-md hover:bg-surface-container transition-colors">RAG Local</button>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-low p-4 rounded-xl space-y-3">
+                    <label class="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant">Model Selector</label>
+                    <div class="flex gap-2 items-center">
+                        <div class="relative flex-grow">
+                            <select class="w-full bg-surface-container-lowest border-none rounded-md text-sm font-body px-4 py-2 appearance-none focus:ring-2 focus:ring-primary/20">
+                                <option>Model Router (Dynamic)</option>
+                                <option selected>GPT-4o</option>
+                                <option disabled>Grok-1 (Em breve)</option>
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                        </div>
+                        <span class="px-2 py-1 bg-tertiary-fixed text-on-tertiary-fixed text-[9px] font-mono rounded uppercase">Production</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0_20px_40px_rgba(0,96,171,0.06)] space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-headline-md font-bold tracking-tight text-on-surface">System Prompt & Input</h3>
+                    <div class="flex items-center gap-2 text-[10px] font-mono text-on-surface-variant opacity-60">
+                        <span class="material-symbols-outlined text-xs">auto_awesome</span>
+                        AZURE OPENAI SERVICE
+                    </div>
+                </div>
+                <textarea 
+                    class="w-full min-h-[200px] p-4 bg-surface-container-low border-none rounded-lg text-on-surface font-body resize-none focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400"
+                    placeholder="Digite seu prompt técnico aqui ou selecione um exemplo na barra lateral..."></textarea>
+                
+                <div class="flex justify-between items-center pt-2">
+                    <div class="flex gap-4">
+                        <div class="flex flex-col">
+                            <span class="text-[9px] font-mono uppercase text-slate-400">Tokens Estimados</span>
+                            <span class="text-xs font-mono font-bold">128 / 4096</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-[9px] font-mono uppercase text-slate-400">Temperatura</span>
+                            <span class="text-xs font-mono font-bold">0.7</span>
+                        </div>
+                    </div>
+                    <button class="px-8 py-3 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-md font-label font-bold text-sm shadow-sm hover:brightness-110 active:scale-95 transition-all flex items-center gap-2">
+                        Executar Demonstração
+                        <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Terminal -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between px-2">
+                    <label class="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-primary-fixed"></span>
+                        AI Live Response
+                    </label>
+                    <div class="flex gap-3">
+                        <span class="text-[10px] font-mono text-primary font-bold">Modelo: GPT-4o</span>
+                        <span class="text-[10px] font-mono text-slate-400">Latência: 240ms</span>
+                        <span class="text-[10px] font-mono text-slate-400">Token Count: 42</span>
+                    </div>
+                </div>
+                <div class="bg-inverse-surface rounded-lg p-6 min-h-[250px] shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary opacity-50"></div>
+                    <div class="font-mono text-sm text-inverse-on-surface terminal-scroll overflow-y-auto max-h-[400px]">
+                        <div class="flex gap-3 mb-4">
+                            <span class="text-primary-fixed-dim shrink-0">[system]</span>
+                            <span class="opacity-80">Conectando ao Azure OpenAI Endpoint... Success.</span>
+                        </div>
+                        <div class="flex gap-3 mb-4">
+                            <span class="text-tertiary-fixed-dim shrink-0">[process]</span>
+                            <span class="opacity-80">Analisando contexto e gerando representação vetorial...</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="text-primary shrink-0">➜</span>
+                            <div class="space-y-4">
+                                <p>Olá! Como arquiteto de IA, posso ajudar você a estruturar sua solução no Azure. O modelo GPT-4o está pronto para processar requisições multimodais com baixa latência.</p>
+                                <pre class="p-4 bg-slate-800/50 rounded border border-white/5 text-xs text-secondary-fixed-dim">
+{
+  "status": "completed",
+  "provider": "Azure OpenAI",
+  "region": "eastus",
+  "usage": { "completion_tokens": 42 }
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process Flow -->
+            <div class="flex items-center justify-center py-8 opacity-40">
+                <div class="flex items-center gap-4 text-[10px] font-mono uppercase tracking-[0.2em]">
+                    <span>Entrada</span>
+                    <span class="material-symbols-outlined text-xs">trending_flat</span>
+                    <span class="text-primary font-bold">Processamento</span>
+                    <span class="material-symbols-outlined text-xs">trending_flat</span>
+                    <span>Resposta</span>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer from JSON -->
+    <footer class="w-full py-8 border-t border-slate-200 bg-slate-50 flex flex-col items-center justify-center gap-4">
+        <div class="flex gap-6">
+            <a href="#" class="text-[10px] font-mono text-slate-400 hover:text-slate-900 transition-opacity">Privacy Policy</a>
+            <a href="#" class="text-[10px] font-mono text-slate-400 hover:text-slate-900 transition-opacity">Terms of Service</a>
+            <a href="#" class="text-[10px] font-mono text-slate-400 hover:text-slate-900 transition-opacity">API Status</a>
+        </div>
+        <p class="text-[10px] font-mono text-slate-400 opacity-60">© 2024 Technical Curator AI Engine | Workshop de IA & Azure OpenAI | Demo Local v1.0</p>
+    </footer>
+
+</body>
+</html></style></head><body></body></html>
